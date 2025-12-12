@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Меню Консервации</title>
+
+  <!-- КРАСИВЫЙ ДИЗАЙН -->
+  <style>
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: linear-gradient(135deg, #ffe8d9, #ffd1bd);
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      background: linear-gradient(90deg, #ff5722, #ff784e);
+      color: white;
+      text-align: center;
+      padding: 25px;
+      font-size: 28px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+
+    .container {
+      display: flex;
+      justify-content: space-between;
+      padding: 25px;
+      gap: 20px;
+    }
+
+    .menu {
+      width: 60%;
+    }
+
+    .menu-item {
+      background: white;
+      border-radius: 15px;
+      padding: 15px;
+      margin-bottom: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-left: 6px solid #ff784e;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      transition: transform 0.15s ease;
+    }
+
+    .menu-item:hover {
+      transform: scale(1.02);
+    }
+
+    .menu-item span {
+      font-size: 17px;
+      font-weight: 500;
+    }
+
+    .menu-item button {
+      background-color: #ff5722;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      margin-left: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: 0.2s;
+    }
+
+    .menu-item button:hover {
+      background-color: #ff784e;
+      transform: scale(1.05);
+    }
+
+    #addNewBtn {
+      background: #2e8b57;
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    #addNewBtn:hover {
+      background: #3cab6c;
+    }
+
+    #resetBtn {
+      background: #555;
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    #resetBtn:hover {
+      background: #777;
+    }
+
+    .summary {
+      width: 35%;
+      padding: 25px;
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    .summary h3 {
+      font-size: 24px;
+      margin-bottom: 10px;
+      color: #ff5722;
+    }
+
+    .summary p {
+      font-size: 18px;
+      margin: 8px 0;
+      font-weight: 500;
+    }
+
+    small {
+      color: #555;
+      font-size: 14px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>Меню Консервации</header>
+
+  <div class="container">
+    <div class="menu" id="menu"></div>
+
+    <div class="summary">
+      <h3>Итог</h3>
+      <p id="totalSum">Общая сумма: 0 тг</p>
+      <p id="totalJars">Всего банок: 0</p>
+      <p id="totalBoxes">Коробок: 0</p>
+      <small>1 коробка = 11 банок</small>
+
+      <button id="addNewBtn" onclick="showAddProduct()">Добавить новый продукт</button>
+      <button id="resetBtn" onclick="resetAll()">Очистить заказ</button>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT -->
+  <script>
+    const products = {
+      "Аджика": 1000,
+      "Сацибили": 1000,
+      "Сацибили острый": 1000,
+      "Тёщин язык": 1000,
+      "Десятка": 1000,
+      "Лечо": 1000,
+      "Лечо огурцы": 1000,
+      "Огурцы сок целый": 1350,
+      "Огурцы сок резаной": 1000,
+      "Осенний": 1000,
+      "аппетит": 1000,
+      "Ташкентски шакараб": 1000,
+      "Помидор сок": 1000,
+      "Хрустяшка": 1000,
+      "Огурцы": 1100,
+      "Помидор": 1000,
+      "Вишня": 1000,
+      "Вишня с обрикосам": 1000,
+      "Абрикос": 1000,
+      "Абрикосовы фанта": 1000,
+      "Персик": 1000,
+      "Сливо": 1000,
+      "Яблоко с вишням": 1000,
+      "Клубника": 1000,
+      "Малина": 1000,
+      "Обрикос": 1000,
+      "Джём яблоки": 1000,
+      "Джём абрикоса": 1000,
+      "Дыня": 1000,
+      "Айва": 1000,
+      "Киви": 1000,
+      "Вишня (варенье)": 1000
+    };
+
+    const menuDiv = document.getElementById("menu");
+    const counts = {};
+    let totalSum = 0;
+    let totalJars = 0;
+
+    function renderMenu() {
+      menuDiv.innerHTML = "";
+
+      for (let [name, price] of Object.entries(products)) {
+        counts[name] = counts[name] ?? 0;
+
+        const itemDiv = document.createElement("div");
+        itemDiv.className = "menu-item";
+
+        itemDiv.innerHTML = `
+          <span>${name} — ${price} тг</span>
+          <div>
+            <button onclick="modifyItem('${name}', ${price})">+</button>
+            <button onclick="removeItem('${name}', ${price})">-</button>
+            <button onclick="cancelItem('${name}', ${price})">Отменить</button>
+            <button onclick="editPrice('${name}')">Цена</button>
+          </div>
+        `;
+
+        menuDiv.appendChild(itemDiv);
+      }
+    }
+
+    renderMenu();
+
+    function modifyItem(name, price) {
+      counts[name]++;
+      totalSum += price;
+      totalJars++;
+      updateSummary();
+    }
+
+    function removeItem(name, price) {
+      if (counts[name] > 0) {
+        counts[name]--;
+        totalSum -= price;
+        totalJars--;
+        updateSummary();
+      }
+    }
+
+    function cancelItem(name, price) {
+      totalSum -= counts[name] * price;
+      totalJars -= counts[name];
+      counts[name] = 0;
+      updateSummary();
+    }
+
+    function editPrice(name) {
+      const newPrice = Number(prompt("Введите новую цену:", products[name]));
+      if (!isNaN(newPrice) && newPrice > 0) {
+        products[name] = newPrice;
+        renderMenu();
+      }
+    }
+
+    function showAddProduct() {
+      const name = prompt("Название нового продукта:");
+      const price = Number(prompt("Введите цену:"));
+
+      if (name && !isNaN(price) && price > 0) {
+        products[name] = price;
+        counts[name] = 0;
+        renderMenu();
+      }
+    }
+
+    function resetAll() {
+      totalSum = 0;
+      totalJars = 0;
+
+      for (let p in counts) counts[p] = 0;
+
+      updateSummary();
+    }
+
+    function updateSummary() {
+      const boxes = Math.floor(totalJars / 11);
+      document.getElementById("totalSum").innerText = "Общая сумма: " + totalSum + " тг";
+      document.getElementById("totalJars").innerText = "Всего банок: " + totalJars;
+      document.getElementById("totalBoxes").innerText = "Коробок: " + boxes;
+    }
+  </script>
+
+</body>
+</html>
